@@ -64,7 +64,8 @@ Thumbs.db
 # ----------------------------------
 .cache/
 .mypy_cache/
-pytest_cache/
+.pytest_cache/
+.ruff_cache/
 coverage.xml
 htmlcov/
 
@@ -80,6 +81,7 @@ client_secret.json
 cookies.json
 cookies.txt
 *.png
+data/logs/*.png
 src/data/*
 
 

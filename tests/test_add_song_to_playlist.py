@@ -68,6 +68,7 @@ def add_video_to_playlist(youtube, playlist_id, video_id):
     return request.execute()
 
 
+@pytest.mark.integration
 @pytest.mark.parametrize("playlist_name", ["sample_playlist_1"])
 def test_create_or_find_and_add_items(playlist_name):
     youtube = get_youtube_client()

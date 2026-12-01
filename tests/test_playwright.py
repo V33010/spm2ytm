@@ -2,6 +2,8 @@ import json
 import time
 from pathlib import Path
 
+import pytest
+
 from playwright.sync_api import sync_playwright
 from yt_dlp import YoutubeDL
 
@@ -42,6 +44,7 @@ def load_cookies(context, cookies_path: Path):
 
 
 # --- MAIN TEST ---
+@pytest.mark.integration
 def test_playwright_youtube_playlist_creation():
     # STEP 1 — yt-dlp video search
     video_id = youtube_search_video_id("views drake")

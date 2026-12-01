@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 
@@ -5,8 +6,11 @@ import click
 from dotenv import load_dotenv
 
 from spm2ytm.clients.spotify_client import SpotifyClient
-from spm2ytm.core.extract import (extract_liked_songs_to_text,
-                                  extract_playlist_to_text)
+from spm2ytm.core.extract import (
+    extract_liked_songs_to_text,
+    extract_playlist_to_text,
+)
+from spm2ytm.utils import extract_playlist_id
 
 # Load .env into the shell environment
 load_dotenv()
@@ -14,7 +18,11 @@ load_dotenv()
 
 @click.group()
 def cli():
-    pass
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s - %(levelname)s - %(message)s",
+        handlers=[logging.StreamHandler()],
+    )
 
 
 @cli.command()
@@ -25,24 +33,19 @@ def cli():
 @click.option("--redirect-uri", envvar="SPOTIFY_REDIRECT_URI", required=True)
 def playlist(playlist_url, output_path, client_id, client_secret, redirect_uri):
     """Extract any Spotify playlist to a text file."""
-
-    # Default output folder
     if not output_path:
-        output_path = os.path.join("..", "data", "playlists")
+        output_path = os.path.join("data", "playlists")
     os.makedirs(output_path, exist_ok=True)
 
     client = SpotifyClient(client_id, client_secret, redirect_uri)
 
-    # Get playlist ID and name
-    playlist_id = playlist_url.split("/")[-1].split("?")[0]
-    playlist_info = client.sp.playlist(playlist_id)
-    playlist_name = playlist_info.get("name", "")
+    playlist_id = extract_playlist_id(playlist_url)
+    playlist_info = client.sp.playlist(playlist_id, fields="name")
+    playlist_name = (playlist_info or {}).get("name", "")
 
-    # Sanitize playlist name: only alphanumerics and spaces
     sanitized_name = re.sub(r"[^A-Za-z0-9 ]+", "", playlist_name).strip()
     sanitized_name = sanitized_name.replace(" ", "_")
 
-    # Build filename
     if sanitized_name:
         filename = f"{playlist_id}-{sanitized_name}.txt"
     else:
@@ -50,7 +53,6 @@ def playlist(playlist_url, output_path, client_id, client_secret, redirect_uri):
 
     file_path = os.path.join(output_path, filename)
 
-    # Extract playlist to text
     extract_playlist_to_text(client, playlist_url, file_path)
     click.echo(f"Playlist saved to {file_path}")
 
@@ -62,13 +64,10 @@ def playlist(playlist_url, output_path, client_id, client_secret, redirect_uri):
 @click.option("--redirect-uri", envvar="SPOTIFY_REDIRECT_URI", required=True)
 def liked(output_path, client_id, client_secret, redirect_uri):
     """Extract liked songs to text."""
-
-    # Default output folder
     if not output_path:
-        output_path = os.path.join("..", "data", "liked_songs")
+        output_path = os.path.join("data", "liked_songs")
     os.makedirs(output_path, exist_ok=True)
 
-    # Build filename for liked songs
     file_path = os.path.join(output_path, "liked_songs.txt")
 
     client = SpotifyClient(client_id, client_secret, redirect_uri)

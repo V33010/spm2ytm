@@ -1,22 +1,43 @@
 [project]
 name = "spm2ytm"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "Tool to transfer playlists from Spotify to YouTube Music"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "click>=8.3.1",
-    "google-api-python-client>=2.187.0",
+    "click>=8.5.1",
+    "google-api-python-client>=2.201.0",
     "google-auth>=2.43.0",
-    "google-auth-httplib2>=0.2.1",
-    "google-auth-oauthlib>=1.2.2",
-    "playwright>=1.56.0",
-    "pytest>=9.0.1",
-    "python-dotenv>=1.2.1",
-    "requests>=2.32.5",
-    "rich>=14.2.0",
-    "spotipy>=2.25.1",
-    "tqdm>=4.67.1",
-    "yt-dlp>=2025.11.12",
-    "ytmusicapi>=1.11.1",
+    "google-auth-httplib2>=0.4.4",
+    "google-auth-oauthlib>=1.5.0",
+    "playwright>=1.59.0",
+    "python-dotenv>=1.2.4",
+    "requests>=2.33.1",
+    "rich>=15.0.0",
+    "spotipy>=2.26.0",
+    "tqdm>=4.70.1",
+    "yt-dlp>=2026.11.23",
+    "ytmusicapi>=1.12.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[project.scripts]
+spm2ytm = "spm2ytm.cli.main:cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spm2ytm"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "integration: marks tests that require live external APIs or browser automation",
 ]
